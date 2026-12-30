@@ -2,7 +2,7 @@
 
 An end-to-end lakehouse pipeline that turns raw CSV order files into clean, governed reporting tables using the **Bronze / Silver / Gold (medallion) architecture** on Databricks.
 
-**Tech:** Databricks · Spark SQL · Delta Lake · Unity Catalog · Lakeflow Jobs (serverless)
+**Tech:** Databricks · Spark SQL · Delta Lake · Unity Catalog · Lakeflow Jobs (serverless) · AI/BI Dashboards
 
 ---
 
@@ -23,6 +23,17 @@ flowchart LR
 | **Quarantine** | Rows that failed a data-quality rule, with the reason | Bad data is set aside for review, never silently dropped |
 | **Gold** | Reporting tables: daily revenue, product performance, country KPIs | Fast, consistent tables for dashboards and analysis |
 
+## Dashboard
+
+![Orders Lakehouse dashboard](dashboard.png)
+
+A Databricks AI/BI dashboard built on the Gold and quarantine tables shows how the business is doing and how clean the data is:
+
+- **KPIs:** total revenue ($62,012.50), total orders (442), average order value ($140.30), and the share of records passing quality checks (91.7%)
+- **Daily revenue** from November 1 to December 20, 2026
+- **Revenue by product** (coloured by category) and **revenue by country**
+- **Quarantined records by reject reason:** invalid order date (19), missing customer ID (18), non-positive quantity (11), missing unit price (6)
+
 ## Key features
 
 - **Idempotent, incremental loading:** `COPY INTO` tracks which files it has already loaded and skips them, so reruns and retries never create duplicate rows.
@@ -40,20 +51,22 @@ flowchart LR
 | `02_Silver.ipynb` | Applies data-quality rules, writes valid rows to Silver and failed rows to the quarantine table |
 | `03_Gold.ipynb` | Builds the Gold reporting tables |
 | `job.yml` | Lakeflow job definition: three dependent tasks, file-arrival trigger, failure alert |
+| `*.lvdash.json` | The AI/BI dashboard definition |
+| `dashboard.png` | Screenshot of the dashboard |
 
 ## How to run it
 
 1. **Set up:** run `00_Setup` to create the schema `workspace.orders_project` and the volume `workspace.orders_project.raw`.
 2. **Add data:** upload order CSV files to `/Volumes/workspace/orders_project/raw/`.
 3. **Run the pipeline:** either run `01_Bronze`, `02_Silver` and `03_Gold` in order, or create the job from `job.yml` (update the notebook paths and alert email for your workspace) and let the file-arrival trigger start it.
-4. **Explore:** query the Gold tables, or the quarantine table to see which records were rejected and why.
+4. **Explore:** open the dashboard (import the `.lvdash.json` file), or query the Gold and quarantine tables directly.
 
 ## What I'd add next
 
 - Switch ingestion to **Auto Loader** for much larger file volumes
 - Use **MERGE** to update Silver and Gold incrementally instead of rebuilding them
 - Move the quality rules into **Lakeflow Declarative Pipelines expectations**
-- Add a small dashboard tracking quarantine volume over time
+- Track quarantine volume over time to spot data-quality trends
 
 ---
 
