@@ -504,7 +504,7 @@
         },
         {
           "widget": {
-            "name": "e14f26a1",
+            "name": "quarantined-record-reject-reasons",
             "queries": [
               {
                 "name": "main_query",
@@ -526,13 +526,18 @@
             ],
             "spec": {
               "frame": {
-                "showTitle": true
+                "showTitle": true,
+                "title": {
+                  "value": "Quarantined Record by Reject Reasons",
+                  "fields": []
+                }
               },
               "version": 3,
               "widgetType": "bar",
               "encodings": {
                 "x": {
                   "fieldName": "reject_reason",
+                  "displayName": "Rejection Reason",
                   "scale": {
                     "type": "categorical",
                     "sort": {
@@ -542,6 +547,7 @@
                 },
                 "y": {
                   "fieldName": "countdistinct(order_id)",
+                  "displayName": "Records",
                   "scale": {
                     "type": "quantitative"
                   }
